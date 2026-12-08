@@ -13,6 +13,7 @@ import {
   Typography,
 } from '@mui/material';
 import AccountCircleOutlined from '@mui/icons-material/AccountCircleOutlined';
+import AssessmentOutlined from '@mui/icons-material/AssessmentOutlined';
 import BusinessOutlined from '@mui/icons-material/BusinessOutlined';
 import CategoryOutlined from '@mui/icons-material/CategoryOutlined';
 import DashboardOutlined from '@mui/icons-material/DashboardOutlined';
@@ -21,6 +22,7 @@ import HistoryOutlined from '@mui/icons-material/HistoryOutlined';
 import Inventory2Outlined from '@mui/icons-material/Inventory2Outlined';
 import InventoryOutlined from '@mui/icons-material/InventoryOutlined';
 import LocalShippingOutlined from '@mui/icons-material/LocalShippingOutlined';
+import PointOfSaleOutlined from '@mui/icons-material/PointOfSaleOutlined';
 import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined';
 import ShoppingBagOutlined from '@mui/icons-material/ShoppingBagOutlined';
 import StorefrontOutlined from '@mui/icons-material/StorefrontOutlined';
@@ -38,9 +40,21 @@ const NAV_ITEMS = [
     allowedRoles: null,
   },
   {
+    label: 'Reports',
+    path: '/reports',
+    icon: <AssessmentOutlined fontSize="small" />,
+    allowedRoles: null,
+  },
+  {
     label: 'Inventory',
     path: '/inventory',
     icon: <InventoryOutlined fontSize="small" />,
+    allowedRoles: null,
+  },
+  {
+    label: 'Sales Orders',
+    path: '/sales',
+    icon: <PointOfSaleOutlined fontSize="small" />,
     allowedRoles: null,
   },
   {

@@ -16,6 +16,7 @@ import {
 import AddOutlined from '@mui/icons-material/AddOutlined';
 import SearchOutlined from '@mui/icons-material/SearchOutlined';
 import { useAuth } from '../../hooks/useAuth';
+import { useDebounce } from '../../hooks/useDebounce';
 import { useToast } from '../../hooks/useToast';
 import { productService } from '../../services/productService';
 import { purchaseService } from '../../services/purchaseService';
@@ -45,6 +46,7 @@ export function PurchaseOrdersPage() {
   const [sortDirection, setSortDirection] = useState('desc');
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearch = useDebounce(searchInput, 350);
   const [statusFilter, setStatusFilter] = useState('');
   const [supplierFilter, setSupplierFilter] = useState('');
   const [warehouseFilter, setWarehouseFilter] = useState('');
@@ -102,6 +104,15 @@ export function PurchaseOrdersPage() {
       setLoading(false);
     }
   }, [page, size, sortBy, sortDirection, searchQuery, statusFilter, supplierFilter, warehouseFilter, fromDate, toDate]);
+
+  useEffect(() => {
+    const trimmed = debouncedSearch.trim();
+    setSearchQuery((prev) => {
+      if (prev === trimmed) return prev;
+      setPage(0);
+      return trimmed;
+    });
+  }, [debouncedSearch]);
 
   useEffect(() => {
     loadReferenceData();

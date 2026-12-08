@@ -16,6 +16,7 @@ import {
 import AddOutlined from '@mui/icons-material/AddOutlined';
 import SearchOutlined from '@mui/icons-material/SearchOutlined';
 import { useAuth } from '../../hooks/useAuth';
+import { useDebounce } from '../../hooks/useDebounce';
 import { useToast } from '../../hooks/useToast';
 import { categoryService } from '../../services/categoryService';
 import { productService } from '../../services/productService';
@@ -42,6 +43,7 @@ export function ProductsPage() {
   const [sortDirection, setSortDirection] = useState('desc');
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearch = useDebounce(searchInput, 350);
   const [categoryFilter, setCategoryFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [loading, setLoading] = useState(true);
@@ -77,6 +79,15 @@ export function ProductsPage() {
       setLoading(false);
     }
   }, [page, size, sortBy, sortDirection, searchQuery, categoryFilter, statusFilter]);
+
+  useEffect(() => {
+    const trimmed = debouncedSearch.trim();
+    setSearchQuery((prev) => {
+      if (prev === trimmed) return prev;
+      setPage(0);
+      return trimmed;
+    });
+  }, [debouncedSearch]);
 
   useEffect(() => {
     loadProductsAndCategories();

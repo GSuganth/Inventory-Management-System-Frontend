@@ -16,6 +16,7 @@ import CompareArrowsOutlined from '@mui/icons-material/CompareArrowsOutlined';
 import SearchOutlined from '@mui/icons-material/SearchOutlined';
 import SwapVertOutlined from '@mui/icons-material/SwapVertOutlined';
 import { useAuth } from '../../hooks/useAuth';
+import { useDebounce } from '../../hooks/useDebounce';
 import { inventoryService } from '../../services/inventoryService';
 import { productService } from '../../services/productService';
 import { warehouseService } from '../../services/warehouseService';
@@ -56,6 +57,7 @@ export function InventoryPage() {
   const [invSortDirection, setInvSortDirection] = useState('desc');
   const [invSearchInput, setInvSearchInput] = useState('');
   const [invSearchQuery, setInvSearchQuery] = useState('');
+  const debouncedInvSearch = useDebounce(invSearchInput, 350);
   const [invWarehouseFilter, setInvWarehouseFilter] = useState('');
   const [lowStockOnly, setLowStockOnly] = useState(false);
   const [invLoading, setInvLoading] = useState(true);
@@ -68,6 +70,7 @@ export function InventoryPage() {
   const [movSize, setMovSize] = useState(10);
   const [movSearchInput, setMovSearchInput] = useState('');
   const [movSearchQuery, setMovSearchQuery] = useState('');
+  const debouncedMovSearch = useDebounce(movSearchInput, 350);
   const [movWarehouseFilter, setMovWarehouseFilter] = useState('');
   const [movTypeFilter, setMovTypeFilter] = useState('');
   const [movLoading, setMovLoading] = useState(false);
@@ -134,6 +137,24 @@ export function InventoryPage() {
       setMovLoading(false);
     }
   }, [movPage, movSize, movSearchQuery, movWarehouseFilter, movTypeFilter]);
+
+  useEffect(() => {
+    const trimmed = debouncedInvSearch.trim();
+    setInvSearchQuery((prev) => {
+      if (prev === trimmed) return prev;
+      setInvPage(0);
+      return trimmed;
+    });
+  }, [debouncedInvSearch]);
+
+  useEffect(() => {
+    const trimmed = debouncedMovSearch.trim();
+    setMovSearchQuery((prev) => {
+      if (prev === trimmed) return prev;
+      setMovPage(0);
+      return trimmed;
+    });
+  }, [debouncedMovSearch]);
 
   useEffect(() => {
     loadReferenceData();

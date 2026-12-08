@@ -35,6 +35,7 @@ import { AddMemberDialog } from '../features/users/AddMemberDialog';
 import { EditMemberDialog } from '../features/users/EditMemberDialog';
 import { RolesMatrixTab } from '../features/users/RolesMatrixTab';
 import { useAuth } from '../hooks/useAuth';
+import { useDebounce } from '../hooks/useDebounce';
 import { useToast } from '../hooks/useToast';
 import { userService } from '../services/userService';
 import { parseApiError } from '../utils/errorParser';
@@ -61,6 +62,7 @@ export function TeamMembersPage() {
   const [size, setSize] = useState(10);
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearch = useDebounce(searchInput, 350);
   const [roleFilter, setRoleFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [loading, setLoading] = useState(true);
@@ -91,6 +93,15 @@ export function TeamMembersPage() {
       setLoading(false);
     }
   }, [page, size, searchQuery, roleFilter, statusFilter]);
+
+  useEffect(() => {
+    const trimmed = debouncedSearch.trim();
+    setSearchQuery((prev) => {
+      if (prev === trimmed) return prev;
+      setPage(0);
+      return trimmed;
+    });
+  }, [debouncedSearch]);
 
   useEffect(() => {
     if (tab === 0) {

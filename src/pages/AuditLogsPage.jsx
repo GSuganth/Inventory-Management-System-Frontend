@@ -19,6 +19,7 @@ import {
   Typography,
 } from '@mui/material';
 import SearchOutlined from '@mui/icons-material/SearchOutlined';
+import { useDebounce } from '../hooks/useDebounce';
 import { auditService } from '../services/auditService';
 import { parseApiError } from '../utils/errorParser';
 
@@ -33,6 +34,7 @@ const ENTITY_TYPES = [
   'WAREHOUSE',
   'INVENTORY',
   'PURCHASE_ORDER',
+  'SALES_ORDER',
 ];
 const ACTIONS = [
   'CREATE',
@@ -66,6 +68,12 @@ const ACTIONS = [
   'PO_RECEIVE',
   'PO_CANCEL',
   'PO_DELETE',
+  'SO_CREATE',
+  'SO_UPDATE',
+  'SO_CONFIRMED',
+  'SO_FULFILL',
+  'SO_CANCEL',
+  'SO_DELETE',
 ];
 
 export function AuditLogsPage() {
@@ -77,6 +85,7 @@ export function AuditLogsPage() {
   const [action, setAction] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearch = useDebounce(searchInput, 350);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -100,6 +109,15 @@ export function AuditLogsPage() {
       setLoading(false);
     }
   }, [page, size, entityType, action, searchQuery]);
+
+  useEffect(() => {
+    const trimmed = debouncedSearch.trim();
+    setSearchQuery((prev) => {
+      if (prev === trimmed) return prev;
+      setPage(0);
+      return trimmed;
+    });
+  }, [debouncedSearch]);
 
   useEffect(() => {
     loadLogs();
